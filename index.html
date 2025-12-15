@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>機關內部審查系統 - 案件查詢工具 (v66)</title>
+    <meta name="theme-color" content="#e0e7ff" id="metaThemeColor">
+    <link rel="icon" type="image/svg+xml" id="dynamicFavicon">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="manifest" id="manifestLink">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           v65 Design System (Same as v65)
+           ========================================= */
+        :root {
+            --bg-gradient: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                           radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                           radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            --bg-color: #e0e7ff;
+            --blob-color-1: #4facfe; --blob-color-2: #00f2fe;
+            --glass-bg: rgba(255, 255, 255, 0.65); 
+            --admin-glass-bg: rgba(255, 255, 255, 0.98);
+            --glass-blur: blur(28px);
+            --liquid-border: 1px solid rgba(255, 255, 255, 0.4);
+            --liquid-rim-effect: inset 0 1px 1px 0px rgba(255, 255, 255, 0.95), 
+                                 inset 0 0 0 2px rgba(255, 255, 255, 0.2), 
+                                 0 10px 20px -5px rgba(31, 38, 135, 0.15); 
+            --glow-hidden: 0 0 0 0 rgba(37, 99, 235, 0);
+            --glow-visible: 0 20px 45px -10px rgba(37, 99, 235, 0.5); 
+            --hover-sheen-opacity: 0.7;
+            --primary-text: #1e293b; --secondary-text: #475569; 
+            --accent-color: #2563eb; --award-color: #4f46e5;
+            --input-bg: rgba(255, 255, 255, 0.4); --input-inner-shadow: inset 0 3px 8px rgba(0,0,0,0.08);
+            --btn-glass-bg: rgba(255, 255, 255, 0.4);
+            --success-color: #10b981; --danger-color: #ef4444;
+            --radius: 24px;
+            --sticky-header-start: rgba(255, 255, 255, 0.95);
+            --sticky-header-end: rgba(255, 255, 255, 0);
+            --sticky-subheader-bg: rgba(255, 255, 255, 0.85); 
+            --scrollbar-thumb: rgba(37, 99, 235, 0.2);
+            --header-separator: 1px solid rgba(255, 255, 255, 0.6);
+            --admin-scroll-shadow: inset 0 25px 30px -15px rgba(37, 99, 235, 0.25);
+            --modal-overlay-bg: rgba(0, 0, 0, 0.2); 
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a; --blob-color-1: #1e1b4b; --blob-color-2: #312e81;
+            --glass-bg: rgba(20, 30, 45, 0.65);
+            --admin-glass-bg: rgba(20, 30, 45, 0.95);
+            --liquid-border: 1px solid rgba(255, 255, 255, 0.15);
+            --liquid-rim-effect: inset 0 1px 1px 0px rgba(255, 255, 255, 0.8), 
+                                 inset 0 0 0 2px rgba(0, 0, 0, 0.25), 
+                                 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+            --glow-hidden: 0 0 0 0 rgba(96, 165, 250, 0);
+            --glow-visible: 0 20px 45px -10px rgba(96, 165, 250, 0.2);
+            --hover-sheen-opacity: 0.2;
+            --primary-text: #f8fafc; --secondary-text: #94a3b8; 
+            --accent-color: #60a5fa; --award-color: #818cf8;
+            --input-bg: rgba(15, 23, 42, 0.5); --input-inner-shadow: inset 0 3px 8px rgba(0,0,0,0.3);
+            --btn-glass-bg: rgba(0, 0, 0, 0.2); 
+            --sticky-header-start: rgba(15, 23, 42, 0.95);
+            --sticky-header-end: rgba(15, 23, 42, 0);
+            --sticky-subheader-bg: rgba(30, 41, 59, 0.9);
+            --scrollbar-thumb: rgba(96, 165, 250, 0.2);
+            --header-separator: 1px solid rgba(255, 255, 255, 0.15);
+            --admin-scroll-shadow: inset 0 25px 30px -15px rgba(0, 0, 0, 0.6);
+            --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Fonts */
+        body, button, input, select, textarea { font-family: "SF Mono", "PingFang HK", -apple-system, monospace !important; letter-spacing: -0.01em; }
+        
+        body { 
+            background-color: var(--bg-color); height: 100vh; width: 100vw; margin: 0; padding: 0;
+            color: var(--primary-text); 
+            background-image: radial-gradient(at 0% 0%, var(--blob-color-1) 0px, transparent 50%), radial-gradient(at 100% 100%, var(--blob-color-2) 0px, transparent 50%); 
+            background-attachment: fixed; background-size: cover; transition: all 0.5s ease; 
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        .container { max-width: 1400px; width: 100%; margin: 0 auto; position: relative; display: flex; flex-direction: column; height: 100%; padding: 20px; box-sizing: border-box; }
+        .glass-panel { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: var(--liquid-border); box-shadow: var(--liquid-rim-effect); border-radius: var(--radius); }
+
+        /* UI Components */
+        .ui-trigger-btn { padding: 10px 20px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 15px; transition: all 0.3s; color: var(--primary-text); font-weight: 600; background-color: var(--btn-glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: var(--liquid-border); box-shadow: var(--liquid-rim-effect), var(--glow-hidden); border-radius: 30px; width: 100%; box-sizing: border-box; user-select: none; }
+        [data-theme="dark"] .ui-trigger-btn { background-color: rgba(0, 0, 0, 0.2); border-color: rgba(255, 255, 255, 0.1); }
+        .ui-trigger-btn:hover, .ui-trigger-btn.active { filter: brightness(1.1); box-shadow: var(--liquid-rim-effect), var(--glow-visible); }
+        
+        .ui-dropdown-menu { position: absolute; top: 120%; left: 0; width: 100%; min-width: 160px; display: none; flex-direction: column; overflow: hidden; animation: floatIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28); z-index: 200; padding: 5px; box-sizing: border-box; }
+        .ui-dropdown-menu.show { display: flex; }
+        .ui-option { background: transparent; border: none; color: var(--primary-text); padding: 14px 20px; text-align: left; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; gap: 12px; transition: all 0.2s; border-radius: 16px; margin-bottom: 2px; font-family: inherit; }
+        .ui-option:hover { background: rgba(var(--accent-color), 0.15); color: var(--accent-color); box-shadow: inset 0 1px 2px rgba(255,255,255,0.2); }
+        .ui-option.selected { background: rgba(var(--accent-color), 0.1); color: var(--accent-color); font-weight: bold; }
+        @keyframes floatIn { from { opacity: 0; transform: translateY(-10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .theme-dropdown-container { position: absolute; top: 20px; right: 20px; z-index: 100; width: auto; }
+        .theme-dropdown-container .ui-dropdown-menu { width: 160px; left: auto; right: 0; }
+        
+        header { text-align: center; margin-bottom: 40px; margin-top: 40px; position: relative; z-index: 50; flex-shrink: 0; padding-bottom: 1.5rem; min-height: 50px; user-select: none; }
+        h1 { color: var(--primary-text); margin: 0 0 10px 0; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 15px; background: linear-gradient(135deg, var(--primary-text) 20%, var(--accent-color) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); cursor: default; }
+        h1 i { -webkit-text-fill-color: var(--accent-color); filter: drop-shadow(0 0 10px rgba(37, 99, 235, 0.3)); }
+        
+        .layout-container { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; flex: 1; min-height: 0; padding-bottom: 20px; padding-top: 10px; }
+        
+        .scroll-column {
+            overflow-y: auto; overflow-x: visible; padding: 20px; margin: -20px;
+            scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 0.3s;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 30px, black calc(100% - 30px), transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30px, black calc(100% - 30px), transparent 100%);
+        }
+        .scroll-column:hover { scrollbar-color: var(--scrollbar-thumb) transparent; }
+        .scroll-column::-webkit-scrollbar { width: 6px; }
+        .scroll-column::-webkit-scrollbar-track { background: transparent; }
+        .scroll-column:hover::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb); border-radius: 20px; }
+
+        .right-column-stack { display: flex; flex-direction: column; gap: 40px; }
+
+        @media (max-width: 900px) {
+            body { height: auto; overflow-y: auto; } .container { height: auto; display: block; }
+            .layout-container { display: flex; flex-direction: column; height: auto; }
+            .scroll-column { overflow: visible; padding: 0; margin: 0; mask-image: none; -webkit-mask-image: none; box-shadow: none; }
+        }
+
+        .card { padding: 40px; transition: box-shadow 0.6s, border-color 0.4s; position: relative; overflow: hidden; box-shadow: var(--liquid-rim-effect), var(--glow-hidden); }
+        .card::before { content: ''; position: absolute; top: 0; left: -100%; width: 200%; height: 100%; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.5) 50%, transparent 70%); transform: skewX(-20deg); transition: 0.8s; pointer-events: none; opacity: 0; mix-blend-mode: overlay; }
+        .card:hover::before { left: 100%; opacity: var(--hover-sheen-opacity); }
+        .card:hover { transform: none; box-shadow: var(--liquid-rim-effect), var(--glow-visible); border-color: rgba(255,255,255,0.7); }
+        [data-theme="dark"] .card:hover { border-color: rgba(255,255,255,0.3); }
+
+        h2 { margin-top: 0; font-size: 1.4rem; color: var(--primary-text); display: flex; align-items: center; gap: 12px; padding-bottom: 20px; margin-bottom: 25px; border-bottom: 1px solid rgba(0,0,0,0.05); font-weight: 700; }
+        [data-theme="dark"] h2 { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        h2 i { color: var(--accent-color); background: rgba(var(--accent-color), 0.15); padding: 10px; border-radius: 14px; font-size: 1em; box-shadow: inset 0 1px 3px rgba(255,255,255,0.3); }
+
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 0.95rem; color: var(--secondary-text); padding-left: 5px; }
+        
+        .date-input-group { display: flex; gap: 10px; align-items: center; max-width: 100%; }
+        .date-input-group span { color: var(--secondary-text); font-size: 1rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .date-input-group input { flex: 1; min-width: 0; }
+        .date-input-group input:nth-child(1) { flex-grow: 1.5; min-width: 3.8em; } 
+
+        input[type="number"], input[type="text"], input[type="password"] { padding: 14px 18px; border: var(--liquid-border); border-radius: 16px; font-size: 1.05rem; width: 100%; background-color: var(--input-bg); color: var(--primary-text); transition: all 0.3s; outline: none; box-shadow: var(--input-inner-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-sizing: border-box; }
+        input:focus { border-color: var(--accent-color); background-color: rgba(255,255,255,0.6); box-shadow: var(--input-focus-shadow), var(--input-inner-shadow); transform: none; }
+        [data-theme="dark"] input:focus { background-color: rgba(30, 41, 59, 0.7); }
+        input:disabled, select:disabled { opacity: 0.6; cursor: not-allowed; background: rgba(0,0,0,0.05); border-color: transparent; padding: 14px 18px; color: var(--primary-text); font-weight: 500; }
+        
+        @media (max-width: 480px) {
+            .date-input-group { gap: 5px; }
+            .date-input-group input { padding: 12px 5px; font-size: 1rem; }
+            .date-input-group span { font-size: 0.9rem; }
+        }
+
+        .custom-select-wrapper { position: relative; width: 100%; }
+
+        button.action-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--accent-color), #3b82f6); color: white; border: none; border-radius: 24px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.5), inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 5px rgba(0,0,0,0.1); position: relative; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        button.action-btn::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 45%; background: linear-gradient(to bottom, rgba(255,255,255,0.35), transparent); pointer-events: none; border-radius: 24px 24px 0 0; }
+        button.action-btn:hover { transform: scale(1.02); box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.6), inset 0 3px 5px rgba(255,255,255,0.5); filter: brightness(1.05); }
+        button.action-btn:active { transform: scale(0.98); }
+
+        .result-box { margin-top: 35px; padding: 30px; background: rgba(0,0,0,0.04); border: var(--liquid-border); border-radius: 20px; text-align: center; font-weight: 600; font-size: 1.1rem; min-height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: var(--input-inner-shadow); backdrop-filter: var(--glass-blur); }
+        [data-theme="dark"] .result-box { background: rgba(0,0,0,0.25); }
+        .valid-text { color: var(--success-color); font-size: 1.6rem; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 25px rgba(16, 185, 129, 0.4); }
+        .expired-text { color: var(--danger-color); font-size: 1.6rem; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 25px rgba(239, 68, 68, 0.4); }
+        .percentage-text { color: var(--accent-color); font-size: 2.8rem; margin: 10px 0; font-weight: 900; letter-spacing: 0; filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.4)); }
+        .info-text { font-size: 0.95rem; color: var(--secondary-text); font-weight: 500; margin-top: 12px; display: inline-block; background: rgba(255,255,255,0.5); padding: 8px 18px; border-radius: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.3); }
+        [data-theme="dark"] .info-text { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); }
+
+        .result-detail-row { display: flex; align-items: center; margin-bottom: 12px; text-align: left; }
+        
+        .label-group { display: inline-block; margin-right: 5px; color: var(--secondary-text); font-weight: 600; vertical-align: middle; }
+        .label-justify { width: 6.5em; display: inline-block; text-align: justify; text-align-last: justify; vertical-align: middle; }
+        .value-text { font-weight: 400; }
+
+        .result-big-row { display: flex; align-items: center; margin-top: 15px; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px; text-align: left; }
+        [data-theme="dark"] .result-big-row { border-top-color: rgba(255,255,255,0.1); }
+        .result-big-row.accent { color: var(--accent-color); }
+        .result-big-row.award { color: var(--award-color); border-top: none; padding-top: 10px; margin-top: 0; }
+        
+        .result-big-row .icon { width: 1.6em; text-align: center; flex-shrink: 0; font-size: 1.2em; margin-right: 5px; }
+        .result-big-row .content { flex: 1; font-weight: 800; font-size: 1.2em; line-height: 1.4; display: flex; gap: 10px; align-items: center; }
+        .result-big-row .content span { display: inline; }
+
+        @media (max-width: 600px) {
+            .result-detail-row { display: block; margin-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px; }
+            [data-theme="dark"] .result-detail-row { border-bottom-color: rgba(255,255,255,0.05); }
+            .label-group { display: block; width: 100%; text-align: left; margin-bottom: 5px; }
+            .label-justify { width: auto; text-align: left; text-align-last: left; }
+            .value-text { display: block; padding-left: 0; color: var(--primary-text); }
+            .result-big-row .content { flex-direction: column; align-items: flex-start; gap: 0; }
+            .result-big-row .content span { display: block; }
+            .result-big-row .icon { margin-top: 2px; }
+        }
+
+        /* ==================== ADMIN UI ==================== */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: var(--modal-overlay-bg); backdrop-filter: blur(8px); align-items: center; justify-content: center; }
+        .modal-content { margin: 0 auto; width: 92%; max-width: 900px; position: relative; animation: floatIn 0.3s; height: auto; max-height: 85vh; padding: 0 !important; display: flex; flex-direction: column; overflow: hidden; background: var(--admin-glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: var(--liquid-border); box-shadow: var(--liquid-rim-effect); border-radius: var(--radius); box-sizing: border-box; }
+        .modal-content.expanded { height: 85vh; }
+        @media (max-width: 768px) { .modal { padding: 10px; box-sizing: border-box; } .modal-content { width: 95%; } .modal-content.expanded { height: 90vh; } }
+
+        .admin-header-fixed { flex-shrink: 0; z-index: 20; background: linear-gradient(to bottom, var(--sticky-header-start) 0%, var(--sticky-header-end) 100%); padding: 20px 40px; margin: 0; border-bottom: var(--header-separator); display: flex; justify-content: center; align-items: center; }
+        .admin-header-fixed h2 { margin: 0; padding: 0; border: none; font-size: 1.5rem; color: var(--accent-color); text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .close { position: absolute; right: 20px; top: 20px; color: #aaa; font-size: 24px; font-weight: bold; cursor: pointer; transition:0.2s; z-index: 30;}
+        .close:hover { color: var(--accent-color); transform: scale(1.1); }
+
+        .admin-body { display: flex; flex: 1; overflow: hidden; position: relative; }
+        
+        .admin-sidebar { width: 200px; flex-shrink: 0; background: rgba(0,0,0,0.02); border-right: var(--header-separator); display: none; flex-direction: column; padding: 20px 10px; gap: 5px; overflow-y: auto; transition: width 0.3s ease; }
+        [data-theme="dark"] .admin-sidebar { background: rgba(255,255,255,0.02); }
+        .admin-sidebar.collapsed { width: 60px; padding: 20px 5px; }
+        .admin-sidebar.collapsed .nav-text { display: none; }
+        .admin-sidebar.collapsed .admin-nav-item { justify-content: center; padding: 12px 5px; }
+        .admin-sidebar.collapsed .nav-toggle-btn { justify-content: center; }
+
+        .admin-nav-item { padding: 12px 15px; border-radius: 12px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--secondary-text); transition: all 0.2s; text-align: left; border: none; background: transparent; width: 100%; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+        .admin-nav-item:hover, .admin-nav-item.active { background: rgba(var(--accent-color), 0.1); color: var(--accent-color); }
+        .admin-nav-item i { width: 25px; text-align: center; flex-shrink: 0; font-size: 1.1em; }
+        .nav-toggle-btn { background: transparent; border: none; color: var(--secondary-text); padding: 10px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; border-radius: 8px; transition: 0.2s; }
+        .nav-toggle-btn:hover { background: rgba(0,0,0,0.05); }
+
+        .admin-main-content { flex: 1; overflow-y: auto; padding: 30px 40px 60px 40px; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+        .admin-main-content::-webkit-scrollbar { width: 6px; }
+        .admin-main-content::-webkit-scrollbar-track { background: transparent; }
+        .admin-main-content::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb); border-radius: 20px; }
+        .admin-scroll-area { mask-image: linear-gradient(to bottom, transparent 0px, black 30px, black calc(100% - 30px), transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 30px, black calc(100% - 30px), transparent 100%); }
+
+        @media (max-width: 600px) {
+            .admin-header-fixed { padding: 15px 20px; }
+            .admin-body { flex-direction: column; }
+            .admin-sidebar { width: 100%; border-right: none; border-bottom: var(--header-separator); flex-direction: row; overflow-x: auto; padding: 5px; height: auto; flex-shrink: 0; display: none; }
+            .admin-sidebar.collapsed { width: 100%; padding: 5px; }
+            .nav-toggle-btn { display: none; } 
+            .admin-nav-item { white-space: nowrap; width: auto; font-size: 0.85rem; padding: 10px 15px; border: 1px solid transparent; justify-content: center; }
+            .admin-nav-item .nav-text { display: none; margin-left: 5px; }
+            .admin-nav-item.active { background: rgba(var(--accent-color), 0.15); border-radius: 20px; }
+            .admin-nav-item.active .nav-text { display: inline-block; animation: fadeIn 0.3s ease; }
+            .admin-main-content { padding: 20px; }
+        }
+        @keyframes fadeIn { from { opacity: 0; width: 0; } to { opacity: 1; width: auto; } }
+
+        .admin-section { margin-bottom: 40px; padding-bottom: 25px; border-bottom: 1px solid rgba(0,0,0,0.1); scroll-margin-top: 20px; }
+        [data-theme="dark"] .admin-section { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        
+        .admin-section h3 { display: flex; align-items: center; gap: 10px; color: var(--primary-text); position: sticky; top: 0; z-index: 10; background: var(--sticky-subheader-bg); backdrop-filter: blur(250px); -webkit-backdrop-filter: blur(250px); padding: 15px 20px; margin: -15px -20px 20px -20px; border-radius: 16px; border: var(--liquid-border); box-shadow: 0 8px 20px -5px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.5); font-size: 1.1rem; justify-content: space-between; }
+        @media (max-width: 600px) { .admin-section h3 { margin: 0 0 20px 0; border-radius: 16px; width: 100%; box-sizing: border-box; } }
+        .admin-section h3 i { color: var(--accent-color); background: rgba(var(--accent-color), 0.15); padding: 8px; border-radius: 10px; font-size: 0.9em; }
+
+        .btn-sort { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; transition: 0.2s; }
+        .btn-sort:hover, .btn-sort.active { background: var(--accent-color); color: white; }
+        .btn-sort:hover i, .btn-sort.active i { color: white !important; }
+
+        .item-list { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .item-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.02); padding: 15px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); transition: transform 0.2s; }
+        [data-theme="dark"] .item-row { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05); }
+        .btn-small { padding: 8px 12px; font-size: 0.9rem; border-radius: 12px; cursor: pointer; border: none; color: white; transition: 0.2s; display: inline-flex; justify-content: center; align-items: center;}
+        .btn-delete { background: var(--danger-color); }
+        .btn-add { background: var(--success-color); margin-top: 10px; gap: 5px; }
+        
+        .rule-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        .rule-table th { text-align: left; padding: 10px; color: var(--secondary-text); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        [data-theme="dark"] .rule-table th { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .rule-table td { padding: 8px 5px; vertical-align: middle; border-bottom: 1px solid rgba(0,0,0,0.02); }
+        [data-theme="dark"] .rule-table td { border-bottom: 1px solid rgba(255,255,255,0.02); }
+        
+        @media (max-width: 600px) {
+            .rule-table thead { display: none !important; }
+            .rule-table tr { display: grid; grid-template-columns: 1fr 50px; grid-template-rows: auto auto; gap: 5px; padding: 10px; background: rgba(0,0,0,0.03); border-radius: 12px; margin-bottom: 10px; }
+            .rule-table td:nth-child(1) { grid-column: 1 / 2; grid-row: 1 / 2; padding: 0; }
+            .rule-table td:nth-child(2) { grid-column: 1 / 2; grid-row: 2 / 3; padding: 5px 0 0 0; font-size: 0.9em; color: var(--accent-color); }
+            .rule-table td:nth-child(3) { grid-column: 2 / 3; grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; padding: 0; }
+        }
+
+        .drag-handle { cursor: grab; color: var(--secondary-text); opacity: 0.5; margin-right: 10px; display: none; padding: 5px; }
+        .sorting-mode .drag-handle { display: flex; align-items: center; justify-content: center; }
+        .item-row.dragging { opacity: 0.5; border: 2px dashed var(--accent-color); }
+
+        .edit-only { display: none !important; }
+        .admin-section.editing-mode .edit-only { display: inline-flex !important; }
+        
+        .calendar-wrapper { margin-top: 15px; }
+        .calendar-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .calendar-year-nav { font-weight: bold; font-size: 1.2em; display: flex; gap: 15px; align-items: center; }
+        .calendar-year-nav button { background: none; border: none; font-size: 1em; cursor: pointer; color: var(--secondary-text); transition: 0.2s; }
+        .calendar-year-nav button:hover { color: var(--accent-color); transform: scale(1.2); }
+        .calendar-legend { display: flex; gap: 10px; font-size: 0.85em; }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        
+        .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .month-card { background: rgba(0,0,0,0.02); border-radius: 16px; padding: 10px; border: 1px solid rgba(0,0,0,0.05); }
+        [data-theme="dark"] .month-card { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05); }
+        .month-title { text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 1.1em; color: var(--secondary-text); }
+        .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+        .day-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.9em; user-select: none; position: relative; }
+        .day-header { font-size: 0.8em; opacity: 0.6; margin-bottom: 5px; }
+        .day-cell.weekend { background: rgba(0,0,0,0.05); color: var(--secondary-text); }
+        [data-theme="dark"] .day-cell.weekend { background: rgba(255,255,255,0.05); }
+        .day-cell.holiday { background: rgba(239, 68, 68, 0.2); color: var(--danger-color); font-weight: bold; }
+        .day-cell.makeup { background: rgba(16, 185, 129, 0.2); color: var(--success-color); font-weight: bold; }
+        
+        .calendar-wrapper:not(.editing) .day-cell { pointer-events: none; }
+        .calendar-wrapper.editing .day-cell { cursor: pointer; }
+        .calendar-wrapper.editing .day-cell:hover { filter: brightness(0.9); box-shadow: inset 0 0 0 1px currentColor; }
+        .calendar-wrapper.editing { outline: 2px dashed var(--accent-color); outline-offset: 5px; border-radius: 12px; }
+
+        .admin-footer-actions { margin-top: 15px; display: flex; justify-content: flex-start; }
+
+        select.admin-select { padding: 10px 35px 10px 20px; border: var(--liquid-border); border-radius: 30px; background-color: var(--btn-glass-bg); color: var(--primary-text); font-size: 0.9rem; font-weight: 600; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 15px center; background-size: 14px; cursor: pointer; box-shadow: var(--liquid-rim-effect), var(--glow-hidden); transition: 0.3s; }
+        [data-theme="dark"] select.admin-select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-color: rgba(0, 0, 0, 0.2); }
+
+        @media (max-width: 768px) { .theme-dropdown-container { width: 100%; position: relative; display: flex; justify-content: flex-end; margin-bottom: 20px; top:0; right:0; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="theme-dropdown-container">
+        <button id="themeToggleBtn" class="ui-trigger-btn" style="width: auto; gap: 10px;" onclick="toggleDropdown('themeMenu', event)">
+            <span><i class="fa-solid fa-palette" style="margin-right:5px;"></i> <span id="currentThemeLabel">主題設定</span></span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8em;"></i>
+        </button>
+        <div id="themeMenu" class="ui-dropdown-menu glass-panel">
+            <button class="ui-option" onclick="selectTheme('light')"><i class="fa-solid fa-sun" style="width: 20px;"></i> 淺色</button>
+            <button class="ui-option" onclick="selectTheme('dark')"><i class="fa-solid fa-moon" style="width: 20px;"></i> 深色</button>
+            <button class="ui-option" onclick="selectTheme('system')"><i class="fa-solid fa-desktop" style="width: 20px;"></i> 系統</button>
+        </div>
+    </div>
+
+    <header>
+        <h1 id="headerTitle"><i class="fa-solid fa-layer-group"></i> 機關內部審查系統</h1>
+    </header>
+
+    <div class="layout-container">
+        <div class="scroll-column">
+            <div class="card glass-panel">
+                <h2><i class="fa-solid fa-calculator"></i> 投標百分比查詢</h2>
+                <p style="font-size: 0.95em; color: var(--secondary-text); margin-bottom: 25px; line-height: 1.6; font-weight: 500;">
+                    <i class="fa-regular fa-circle-question"></i> 計算持有年限至足日。<span id="reviewInfoText" style="display:none; color:var(--accent-color); display:block; margin-top:5px;"></span>
+                </p>
+                
+                <div class="form-group">
+                    <label>使用分區項目</label>
+                    <div class="custom-select-wrapper">
+                        <select id="zoneType" style="display: none;"></select>
+                        <button id="zoneTypeTrigger" class="ui-trigger-btn" onclick="toggleDropdown('zoneMenu', event)">
+                            <span id="zoneTypeText">請選擇</span><i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="zoneMenu" class="ui-dropdown-menu glass-panel"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>原因發生日期 (民國)</label>
+                    <div class="date-input-group">
+                        <input type="number" id="causeYear" placeholder="年" min="1"><span>年</span>
+                        <input type="number" id="causeMonth" placeholder="月" min="1" max="12"><span>月</span>
+                        <input type="number" id="causeDay" placeholder="日" min="1" max="31"><span>日</span>
+                    </div>
+                </div>
+
+                <button type="button" class="action-btn" id="btnCalculate"><i class="fa-solid fa-magnifying-glass-chart"></i> 計算百分比</button>
+                <div id="percentageResult" class="result-box">
+                    <span style="color: var(--secondary-text); opacity: 0.8; font-weight: 500;"><i class="fa-solid fa-arrow-up-from-bracket"></i> 請輸入資料後點擊計算</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-column">
+            <div class="right-column-stack" id="docColumn"></div>
+        </div>
+    </div>
+</div>
+
+<div id="adminModal" class="modal">
+    <div id="modalContent" class="modal-content glass-panel" onclick="event.stopPropagation()">
+        
+        <div class="admin-header-fixed">
+            <h2><i class="fa-solid fa-sliders"></i> 後台管理系統</h2>
+            <span class="close" onclick="closeAdmin()">&times;</span>
+        </div>
+        
+        <div class="admin-body">
+            <div id="adminSidebar" class="admin-sidebar">
+                <button class="nav-toggle-btn" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <button id="nav-adminConfig" class="admin-nav-item" data-target="adminConfig" onclick="scrollToAdminSection('adminConfig')">
+                    <i class="fa-solid fa-calendar-day"></i> <span class="nav-text">案件收件區間</span>
+                </button>
+                <button id="nav-holidaySection" class="admin-nav-item" data-target="holidaySection" onclick="scrollToAdminSection('holidaySection')">
+                    <i class="fa-solid fa-calendar-week"></i> <span class="nav-text">假日與補班</span>
+                </button>
+                <button id="nav-zoneSection" class="admin-nav-item" data-target="zoneSection" onclick="scrollToAdminSection('zoneSection')">
+                    <i class="fa-solid fa-map-location-dot"></i> <span class="nav-text">使用分區設定</span>
+                </button>
+                <button id="nav-docSection" class="admin-nav-item" data-target="docSection" onclick="scrollToAdminSection('docSection')">
+                    <i class="fa-solid fa-file-contract"></i> <span class="nav-text">文件效力設定</span>
+                </button>
+                <button id="nav-securitySection" class="admin-nav-item" data-target="securitySection" onclick="scrollToAdminSection('securitySection')">
+                    <i class="fa-solid fa-lock"></i> <span class="nav-text">安全性</span>
+                </button>
+            </div>
+
+            <div id="adminScrollArea" class="admin-main-content admin-scroll-area">
+                <div id="adminLogin">
+                    <div class="form-group">
+                        <label>管理員密碼</label>
+                        <input type="password" id="adminPass" placeholder="請輸入密碼" onkeypress="if(event.key==='Enter') checkAdminLogin()">
+                    </div>
+                    <button class="action-btn" onclick="checkAdminLogin()">登入</button>
+                </div>
+
+                <div id="adminConfig" class="admin-section" style="display: none;">
+                    <h3>
+                        <div><i class="fa-solid fa-calendar-day"></i> 案件收件區間</div>
+                    </h3>
+                    <div class="form-group" style="display:flex; gap:10px;">
+                        <div style="flex:1">
+                            <label>收件起始日</label>
+                            <input type="text" id="configValidStart" placeholder="113/1/1" onchange="appConfig.submissionRange.start=this.value">
+                        </div>
+                        <div style="flex:1">
+                            <label>收件截止日</label>
+                            <input type="text" id="configValidEnd" placeholder="114/12/31" onchange="appConfig.submissionRange.end=this.value">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top:20px;">
+                        <label>日期計算邏輯</label>
+                        <select class="admin-select" style="width:100%;" onchange="appConfig.calcMode=this.value">
+                            <option value="auto">自動判斷</option>
+                            <option value="manual_system">符合系統時間</option>
+                            <option value="manual_opening">強制開標日</option>
+                        </select>
+                        <div style="font-size:0.85em; color:var(--secondary-text); margin-top:10px; line-height:1.5; background:rgba(0,0,0,0.05); padding:10px; border-radius:10px;">
+                            <ul style="margin:0; padding-left:20px;">
+                                <li><strong>自動判斷</strong>：若查詢日為開標日則直接計算；若非開標日，則自動遞延至下一個開標日。</li>
+                                <li><strong>符合系統時間</strong>：忽略開標規則，一律以查詢當日（系統日期）作為計算基準。</li>
+                                <li><strong>強制開標日</strong>：不論今日為何，一律以最近的開標日作為計算基準。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-section" id="holidaySection" style="display: none;">
+                    <h3>
+                        <div><i class="fa-solid fa-umbrella-beach"></i> 假日與補班設定</div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button class="btn-sort" onclick="toggleEdit('holiday')"><i class="fa-solid fa-pen-to-square"></i> 編輯</button>
+                        </div>
+                    </h3>
+                    
+                    <div id="calendarContainer" class="calendar-wrapper">
+                        <div class="calendar-controls">
+                            <div class="calendar-year-nav">
+                                <button onclick="changeCalendarYear(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span id="currentCalYearDisplay">114年</span>
+                                <button onclick="changeCalendarYear(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            <div class="calendar-legend">
+                                <div class="legend-item"><div class="legend-dot" style="background:rgba(239, 68, 68, 0.2)"></div> 放假</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:rgba(16, 185, 129, 0.2)"></div> 補班</div>
+                            </div>
+                        </div>
+                        <div id="yearGrid" class="year-grid"></div>
+                    </div>
+                    
+                    <div style="font-size:0.85em; color:var(--secondary-text); margin-top:15px; line-height:1.6;">
+                        <i class="fa-solid fa-circle-info"></i> 操作說明：點擊「編輯」後，直接點擊日期方格切換狀態（一般 -> <span style="color:var(--danger-color)">放假</span> -> <span style="color:var(--success-color)">補班</span> -> 一般）。匯入 CSV 時，系統會自動濾除適逢週末的國定假日。
+                    </div>
+
+                    <div class="admin-footer-actions">
+                        <input type="file" id="calCsv" accept=".csv" style="display:none" onchange="handleCalendarCSV(this.files[0])">
+                        <button class="btn-small edit-only" style="background:var(--accent-color);" onclick="document.getElementById('calCsv').click()">
+                            <i class="fa-solid fa-file-csv"></i> 匯入 CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-section" id="zoneSection" style="display:none;">
+                    <h3>
+                        <div><i class="fa-solid fa-map-location-dot"></i> 使用分區設定</div>
+                        <button class="btn-sort" onclick="toggleEdit('zone')"><i class="fa-solid fa-pen-to-square"></i> 編輯</button>
+                    </h3>
+                    <div id="adminZoneList" class="item-list"></div>
+                    <div class="admin-footer-actions">
+                        <button class="btn-small btn-add edit-only" onclick="addNewZone()"><i class="fa-solid fa-plus"></i> 新增使用分區</button>
+                    </div>
+                </div>
+
+                <div class="admin-section" id="docSection" style="display:none;">
+                    <h3>
+                        <div><i class="fa-solid fa-file-contract"></i> 文件效力設定</div>
+                        <button class="btn-sort" onclick="toggleEdit('doc')"><i class="fa-solid fa-pen-to-square"></i> 編輯</button>
+                    </h3>
+                    <div id="adminDocList" class="item-list"></div>
+                    <div class="admin-footer-actions">
+                        <button class="btn-small btn-add edit-only" onclick="addNewDocBlock()"><i class="fa-solid fa-plus"></i> 新增文件項目</button>
+                    </div>
+                </div>
+
+                <div class="admin-section" id="securitySection" style="display:none;">
+                    <h3><div><i class="fa-solid fa-lock"></i> 安全性</div></h3>
+                    <div class="form-group">
+                        <label>變更密碼</label>
+                        <input type="password" id="newAdminPass" placeholder="留空則不修改">
+                    </div>
+                </div>
+
+                <div id="adminActions" style="display: none; gap: 10px; margin-top: 30px;">
+                    <button class="action-btn" style="background: var(--secondary-text);" onclick="resetToDefaults()">重置系統</button>
+                    <button class="action-btn" onclick="saveAndCloseAdmin()">儲存變更</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ========================= v66: PWA & Favicon Logic ========================= */
+    function setupIconsAndPWA() {
+        // v66: Define SVG Icon with Embedded Dark Mode CSS
+        const svgIcon = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <style>
+                /* Auto-switch colors based on scheme */
+                .bg { fill: #2563eb; } 
+                .chk { fill: #ffffff; }
+                @media (prefers-color-scheme: dark) {
+                    .bg { fill: #60a5fa; }
+                    .chk { fill: #0f172a; }
+                }
+            </style>
+            <rect class="bg" x="10" y="10" width="80" height="80" rx="20" ry="20" />
+            <path class="chk" d="M35 50 L45 60 L65 35" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" />
+        </svg>`;
+        
+        // Encode SVG for Data URI
+        const svgDataUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+        // 1. Set Favicon (Browser Tab) - Supports Dark Mode via SVG internal CSS
+        document.getElementById('dynamicFavicon').href = svgDataUri;
+        document.getElementById('appleTouchIcon').href = svgDataUri; // iOS fallback
+
+        // 2. Set Theme Color Meta
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#0f172a' : '#e0e7ff');
+
+        // 3. Create Dynamic Manifest (Single File PWA)
+        const manifest = {
+            "name": "機關內部審查系統",
+            "short_name": "審查系統",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#e0e7ff",
+            "theme_color": "#2563eb",
+            "icons": [
+                {
+                    "src": svgDataUri,
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                    "purpose": "any maskable"
+                }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+
+        // 4. Create Dummy Service Worker for PWA Installability
+        if ('serviceWorker' in navigator) {
+            const swContent = `
+                self.addEventListener('install', (e) => self.skipWaiting());
+                self.addEventListener('fetch', (e) => {}); // Minimal passthrough
+            `;
+            const swBlob = new Blob([swContent], {type: 'text/javascript'});
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl)
+                .then(() => console.log('v66 PWA Service Worker Ready'))
+                .catch(err => console.error('SW Fail:', err));
+        }
+
+        // Listener to update meta theme color dynamically if OS changes while open
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            document.getElementById('metaThemeColor').setAttribute('content', e.matches ? '#0f172a' : '#e0e7ff');
+        });
+    }
+
+    /* ========================= Existing Logic ========================= */
+    const DEFAULT_HOLIDAYS = [
+        '2024/01/01', '2024/02/08', '2024/02/09', '2024/02/10', '2024/02/11', '2024/02/12', '2024/02/13', '2024/02/28', '2024/04/04', '2024/04/05', '2024/06/10', '2024/09/17', '2024/10/10',
+        '2025/01/01', '2025/01/25', '2025/01/26', '2025/01/27', '2025/01/28', '2025/01/29', '2025/01/30', '2025/01/31', '2025/02/01', '2025/02/02', '2025/02/28', '2025/04/03', '2025/04/04', '2025/04/05', '2025/04/06', '2025/05/30', '2025/05/31', '2025/06/01', '2025/10/04', '2025/10/05', '2025/10/06', '2025/10/10', '2025/10/11', '2025/10/12'
+    ];
+    const DEFAULT_MAKEUP = ['2024/02/17', '2025/02/08'];
+
+    const DEFAULT_CONFIG = {
+        password: "admin",
+        submissionRange: { start: "113/1/1", end: "114/12/31" },
+        calcMode: "auto", 
+        holidays: DEFAULT_HOLIDAYS,
+        makeupDays: DEFAULT_MAKEUP,
+        zones: [
+            { 
+                id: 'road_water', name: '道路與水利', leadDays: 5, reviewDays: [5, 15, 25], 
+                rules: [{years:0,percentage:15},{years:15,percentage:17},{years:20,percentage:19},{years:25,percentage:22},{years:30,percentage:26},{years:35,percentage:30}] 
+            },
+            { 
+                id: 'park', name: '公園', leadDays: 7, reviewDays: [5], 
+                rules: [{years:0,percentage:20},{years:15,percentage:22},{years:20,percentage:24},{years:25,percentage:27},{years:30,percentage:31},{years:35,percentage:35}] 
+            }
+        ],
+        docs: [
+            { id: 'doc_1', name: '土地登記第一類謄本', mode: 'duration', params: { unit:'m', value: 1 } },
+            { id: 'doc_2', name: '印鑑證明', mode: 'range', params: { start: {y:113, m:1, d:1}, end: {y:114, m:12, d:31} } }
+        ]
+    };
+
+    let appConfig = {};
+    let sortState = { zone: false, doc: false, holiday: false }; 
+    let currentCalendarYear = new Date().getFullYear();
+
+    const textSpacing = (str) => {
+        if (typeof str !== 'string') return str;
+        return str.replace(/([\u4e00-\u9fa5])([a-zA-Z0-9])/g, '$1 $2')
+                  .replace(/([a-zA-Z0-9])([\u4e00-\u9fa5])/g, '$1 $2');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadConfig();
+        initFrontend();
+        initTheme();
+        setupIconsAndPWA(); // v66: Initialize PWA
+        
+        document.getElementById('btnCalculate').addEventListener('click', calculatePercentage);
+        
+        document.addEventListener('click', (e) => {
+            closeDropdownIfClickedOutside('themeToggleBtn', 'themeMenu', e);
+            closeDropdownIfClickedOutside('zoneTypeTrigger', 'zoneMenu', e);
+        });
+
+        document.querySelectorAll('h1, h2, p, label').forEach(el => {
+            if(el.children.length === 0) el.innerText = textSpacing(el.innerText);
+        });
+
+        let clickCount = 0;
+        let clickTimer = null;
+        document.getElementById('headerTitle').addEventListener('click', () => {
+            clickCount++;
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 2000); 
+            if (clickCount === 5) {
+                openAdmin();
+                clickCount = 0;
+            }
+        });
+        
+        renderCalendar(currentCalendarYear);
+        console.log("系統 v66 (PWA Enabled) 載入成功");
+    });
+
+    function loadConfig() {
+        const stored = localStorage.getItem('reviewSystemConfig_v65'); 
+        appConfig = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        if(!appConfig.holidays) appConfig.holidays = DEFAULT_HOLIDAYS;
+        if(!appConfig.makeupDays) appConfig.makeupDays = DEFAULT_MAKEUP;
+    }
+
+    function saveConfig() {
+        appConfig.holidays.sort();
+        appConfig.makeupDays.sort();
+        localStorage.setItem('reviewSystemConfig_v65', JSON.stringify(appConfig));
+        initFrontend(); 
+    }
+
+    function formatDateIso(date) {
+        const y = date.getFullYear();
+        const m = (date.getMonth() + 1).toString().padStart(2, '0');
+        const d = date.getDate().toString().padStart(2, '0');
+        return `${y}/${m}/${d}`;
+    }
+
+    function isWorkDay(date) {
+        const dateStr = formatDateIso(date);
+        if (appConfig.makeupDays.includes(dateStr)) return true;
+        if (appConfig.holidays.includes(dateStr)) return false;
+        const day = date.getDay();
+        return day !== 0 && day !== 6; 
+    }
+
+    function addWorkingDays(date, days) {
+        let result = new Date(date);
+        let added = 0;
+        while(added < days) {
+            result.setDate(result.getDate() + 1);
+            if(isWorkDay(result)) added++;
+        }
+        return result;
+    }
+
+    function getAdjustedOpeningDate(year, month, day) {
+        let date = new Date(year, month, day);
+        while (!isWorkDay(date)) {
+            date.setDate(date.getDate() + 1);
+        }
+        return date;
+    }
+
+    function getNextOpeningDate(fromDate, zone) {
+        let checkDate = new Date(fromDate);
+        for(let i=0; i<60; i++) { 
+            const d = checkDate.getDate();
+            const m = checkDate.getMonth();
+            const y = checkDate.getFullYear();
+            
+            let candidates = [
+                getAdjustedOpeningDate(y, m, 5),
+                getAdjustedOpeningDate(y, m, 15),
+                getAdjustedOpeningDate(y, m, 25),
+                getAdjustedOpeningDate(y, m+1, 5),
+                getAdjustedOpeningDate(y, m+1, 15)
+            ];
+
+            for(let cd of candidates) {
+                let cTime = new Date(cd).setHours(0,0,0,0);
+                let fTime = new Date(fromDate).setHours(0,0,0,0);
+                if(cTime >= fTime) return cd;
+            }
+            checkDate.setDate(checkDate.getDate() + 15); 
+        }
+        return fromDate; 
+    }
+
+    function calculateBaseDate(zone) {
+        const today = new Date();
+        const mode = appConfig.calcMode || 'auto';
+        if (mode === 'manual_system') return { date: today, label: '系統日期 (今日)' };
+        const ty = today.getFullYear(), tm = today.getMonth();
+        const possibleOpeningDates = [
+            getAdjustedOpeningDate(ty, tm, 5),
+            getAdjustedOpeningDate(ty, tm, 15),
+            getAdjustedOpeningDate(ty, tm, 25)
+        ];
+        const isTodayOpening = possibleOpeningDates.some(d => d.setHours(0,0,0,0) === today.setHours(0,0,0,0));
+        if (mode === 'auto' && isTodayOpening) return { date: today, label: '系統日期 (今日為開標日)' };
+        if (!zone) return { date: today, label: '系統日期 (未選分區)' }; 
+        const leadDate = addWorkingDays(today, zone.leadDays);
+        const nextOpening = getNextOpeningDate(leadDate, zone);
+        const y = nextOpening.getFullYear()-1911;
+        const m = nextOpening.getMonth()+1;
+        const d = nextOpening.getDate();
+        return { date: nextOpening, label: `${y}/${m}/${d} (預計開標日)` };
+    }
+
+    function changeCalendarYear(delta) {
+        currentCalendarYear += delta;
+        renderCalendar(currentCalendarYear);
+    }
+
+    function renderCalendar(year) {
+        document.getElementById('currentCalYearDisplay').innerText = `${year-1911}年 (${year})`;
+        const container = document.getElementById('yearGrid');
+        container.innerHTML = '';
+        for (let m = 0; m < 12; m++) {
+            const monthCard = document.createElement('div');
+            monthCard.className = 'month-card';
+            const title = document.createElement('div');
+            title.className = 'month-title';
+            title.innerText = `${m + 1}月`;
+            monthCard.appendChild(title);
+            const headerRow = document.createElement('div');
+            headerRow.className = 'month-grid day-header';
+            ['日','一','二','三','四','五','六'].forEach(d => {
+                const el = document.createElement('div'); el.innerText=d; headerRow.appendChild(el);
+            });
+            monthCard.appendChild(headerRow);
+            const daysGrid = document.createElement('div');
+            daysGrid.className = 'month-grid';
+            const firstDay = new Date(year, m, 1).getDay();
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+            for (let i = 0; i < firstDay; i++) daysGrid.appendChild(document.createElement('div'));
+            for (let d = 1; d <= daysInMonth; d++) {
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+                cell.innerText = d;
+                const dateStr = `${year}/${(m+1).toString().padStart(2,'0')}/${d.toString().padStart(2,'0')}`;
+                const weekDay = new Date(year, m, d).getDay();
+                if (appConfig.holidays.includes(dateStr)) cell.classList.add('holiday');
+                else if (appConfig.makeupDays.includes(dateStr)) cell.classList.add('makeup');
+                else if (weekDay === 0 || weekDay === 6) cell.classList.add('weekend');
+                cell.onclick = () => handleDayClick(cell, dateStr);
+                daysGrid.appendChild(cell);
+            }
+            monthCard.appendChild(daysGrid);
+            container.appendChild(monthCard);
+        }
+    }
+
+    function handleDayClick(cell, dateStr) {
+        if (!sortState.holiday) return; 
+        if (appConfig.holidays.includes(dateStr)) {
+            appConfig.holidays = appConfig.holidays.filter(d => d !== dateStr);
+            appConfig.makeupDays.push(dateStr);
+            cell.classList.remove('holiday');
+            cell.classList.add('makeup');
+        } else if (appConfig.makeupDays.includes(dateStr)) {
+            appConfig.makeupDays = appConfig.makeupDays.filter(d => d !== dateStr);
+            cell.classList.remove('makeup');
+            const d = new Date(dateStr);
+            if (d.getDay() === 0 || d.getDay() === 6) cell.classList.add('weekend');
+        } else {
+            appConfig.holidays.push(dateStr);
+            cell.classList.remove('weekend'); 
+            cell.classList.add('holiday');
+        }
+    }
+
+    function handleCalendarCSV(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const text = e.target.result;
+            const dateRegex = /(\d{4})[\/\-]?(\d{1,2})[\/\-]?(\d{1,2})/g;
+            const matches = [...text.matchAll(dateRegex)];
+            let count = 0;
+            matches.forEach(match => {
+                const y = parseInt(match[1]);
+                const m = parseInt(match[2]);
+                const d = parseInt(match[3]);
+                const dateStr = `${y}/${m.toString().padStart(2,'0')}/${d.toString().padStart(2,'0')}`;
+                const dt = new Date(y, m-1, d);
+                const day = dt.getDay();
+                if (day === 0 || day === 6) return; 
+                if(!appConfig.holidays.includes(dateStr) && !appConfig.makeupDays.includes(dateStr)) {
+                    appConfig.holidays.push(dateStr);
+                    count++;
+                }
+            });
+            appConfig.holidays.sort();
+            renderCalendar(currentCalendarYear);
+            alert(`成功匯入 ${count} 筆日期 (已自動濾除適逢週末的國定假日)`);
+            document.getElementById('calCsv').value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function initFrontend() {
+        renderCustomSelect('zone', appConfig.zones);
+        if(appConfig.zones.length > 0) {
+            selectCustomOption('zone', appConfig.zones[0].id, appConfig.zones[0].name);
+        }
+        setupInputValidation('causeYear', 'causeMonth', 'causeDay');
+        const reviewText = document.getElementById('reviewInfoText');
+        reviewText.style.display = 'block';
+        reviewText.innerHTML = textSpacing(`<i class="fa-solid fa-clock-rotate-left"></i> 收件區間：${appConfig.submissionRange.start} ~ ${appConfig.submissionRange.end}`);
+
+        const docCol = document.getElementById('docColumn');
+        docCol.innerHTML = ''; 
+
+        appConfig.docs.forEach((doc, idx) => {
+            const card = document.createElement('div');
+            card.className = 'card glass-panel';
+            let validityText = "";
+            if(doc.mode === 'duration') {
+                let unitText = "";
+                if(doc.params.unit === 'y') unitText = "年";
+                if(doc.params.unit === 'm') unitText = "個月"; 
+                if(doc.params.unit === 'd') unitText = "日";
+                validityText = textSpacing(`有效期限：查詢日前${doc.params.value}${unitText}內`);
+            } else {
+                validityText = textSpacing(`有效區間：${doc.params.start.y}/${doc.params.start.m}/${doc.params.start.d} ~ ${doc.params.end.y}/${doc.params.end.m}/${doc.params.end.d}`);
+            }
+
+            card.innerHTML = `
+                <h2><i class="fa-solid fa-file-contract"></i> ${textSpacing(doc.name)}</h2>
+                <p style="font-size: 0.95em; color: var(--secondary-text); margin-bottom: 25px;">
+                    <i class="fa-regular fa-clock"></i> ${validityText}
+                </p>
+                <div class="form-group">
+                    <label>${textSpacing("列印/核發時間 (民國)")}</label>
+                    <div class="date-input-group">
+                        <input type="number" id="dYear_${doc.id}" placeholder="年"><span>年</span>
+                        <input type="number" id="dMonth_${doc.id}" placeholder="月"><span>月</span>
+                        <input type="number" id="dDay_${doc.id}" placeholder="日"><span>日</span>
+                    </div>
+                </div>
+                <button type="button" class="action-btn" onclick="checkDocValidity('${doc.id}')"><i class="fa-solid fa-check-double"></i> 檢核效力</button>
+                <div id="res_${doc.id}" class="result-box">
+                    <span style="color: var(--secondary-text); opacity: 0.8; font-weight: 500;">請輸入資料後點擊檢核</span>
+                </div>
+            `;
+            docCol.appendChild(card);
+            setupInputValidation(`dYear_${doc.id}`, `dMonth_${doc.id}`, `dDay_${doc.id}`);
+        });
+        
+        const modeSelect = document.querySelector('#adminConfig select[onchange*="calcMode"]');
+        if(modeSelect && appConfig.calcMode) modeSelect.value = appConfig.calcMode;
+    }
+
+    function calculatePercentage() {
+        try {
+            const res = document.getElementById('percentageResult');
+            const typeId = document.getElementById('zoneType').value;
+            const y = parseInt(document.getElementById('causeYear').value);
+            const m = parseInt(document.getElementById('causeMonth').value);
+            const d = parseInt(document.getElementById('causeDay').value);
+
+            if (isNaN(y)||isNaN(m)||isNaN(d)) { res.innerHTML = `<span style='color:var(--danger-color);'>請輸入完整原因發生日期</span>`; return; }
+            const causeDate = new Date(y+1911, m-1, d);
+            const todaySys = new Date(); todaySys.setHours(0,0,0,0);
+            causeDate.setHours(0,0,0,0);
+            
+            if(causeDate > todaySys) { res.innerHTML = `<span style='color:var(--danger-color);'>原因發生日期不能在未來</span>`; return; }
+
+            const zone = appConfig.zones.find(z=>z.id===typeId);
+            if (!zone) { res.innerHTML = `<span style='color:var(--danger-color);'>請選擇使用分區</span>`; return; }
+
+            const baseDateObj = calculateBaseDate(zone);
+            const baseDate = baseDateObj.date;
+            baseDate.setHours(0,0,0,0);
+
+            let diffYears = baseDate.getFullYear() - causeDate.getFullYear();
+            const anniv = new Date(baseDate.getFullYear(), causeDate.getMonth(), causeDate.getDate());
+            if (baseDate < anniv) diffYears--;
+            if (diffYears < 0) diffYears = 0;
+
+            const rules = zone.rules.sort((a,b)=>a.years-b.years);
+            let percent = rules.length ? rules[0].percentage : 0;
+            rules.forEach(r => { if(diffYears >= r.years) percent = r.percentage; });
+
+            let html = `<div>持有年限：滿 <strong>${diffYears}</strong> 年</div>
+                        <div class="percentage-text">${percent}%</div>`;
+
+            html += `<div style="font-size:0.85em; color:var(--secondary-text); margin-bottom:10px; background:rgba(0,0,0,0.03); padding:5px 10px; border-radius:10px; display:inline-block;">
+                        <i class="fa-solid fa-scale-balanced"></i> ${textSpacing('基準日：' + baseDateObj.label)}
+                     </div>`;
+
+            if(!isWithinSubmissionRange(todaySys)) {
+                const ty = todaySys.getFullYear()-1911; const tm = todaySys.getMonth()+1; const td = todaySys.getDate();
+                html += `<br><span class="info-text" style="color:var(--danger-color); background:rgba(239, 68, 68, 0.1);">
+                            <i class="fa-solid fa-circle-exclamation"></i> ${textSpacing(`今日 (${ty}/${tm}/${td}) 不在收件區間內`)}
+                         </span>`;
+            } else {
+                const tY = todaySys.getFullYear()-1911; const tM = todaySys.getMonth()+1; const tD = todaySys.getDate();
+                const openingDate = baseDate; 
+                const rY = openingDate.getFullYear()-1911; const rM = openingDate.getMonth()+1; const rD = openingDate.getDate();
+                const nextRunDate = new Date(openingDate);
+                nextRunDate.setDate(nextRunDate.getDate() + 1); 
+                const awardDate = getNextOpeningDate(nextRunDate, zone);
+                const aY = awardDate.getFullYear()-1911; const aM = awardDate.getMonth()+1; const aD = awardDate.getDate();
+
+                html += `<div style="margin-top:10px; font-size:0.95rem; text-align:left; background:rgba(255,255,255,0.3); padding:15px; border-radius:12px;">
+                            <div class="result-detail-row">
+                                <span class="label-group"><span class="label-justify">案件收件日</span>：</span>
+                                <span class="value-text">${textSpacing(`${tY}/${tM}/${tD}`)}</span>
+                            </div>
+                            <div class="result-detail-row">
+                                <span class="label-group"><span class="label-justify">送達機關應滿</span>：</span>
+                                <span class="value-text">${textSpacing(`${zone.leadDays}工作天`)}</span>
+                            </div>
+                            <div class="result-detail-row">
+                                <span class="label-group"><span class="label-justify">開標時間為</span>：</span>
+                                <span class="value-text">${textSpacing(`每月 ${zone.reviewDays.join('、')} 日`)}</span>
+                            </div>
+                            
+                            <div class="result-big-row accent">
+                                <div class="icon"><i class="fa-solid fa-flag-checkered"></i></div>
+                                <div class="content"><span class="title">${textSpacing(`預計開標日：`)}</span><span class="date">${textSpacing(`${rY}/${rM}/${rD}`)}</span></div>
+                            </div>
+                            <div class="result-big-row award">
+                                <div class="icon"><i class="fa-solid fa-gavel"></i></div>
+                                <div class="content"><span class="title">${textSpacing(`預計決標日：`)}</span><span class="date">${textSpacing(`${aY}/${aM}/${aD}`)}</span></div>
+                            </div>
+                         </div>`;
+            }
+            res.innerHTML = html + `<span class="info-text" style="margin-top:10px;"><i class="fa-solid fa-circle-check"></i> 計算完成</span>`;
+        } catch(e) { alert(e); }
+    }
+
+    function isWithinSubmissionRange(date) {
+        const parseROC = (str) => {
+            const parts = str.split('/');
+            if(parts.length!==3) return null;
+            return new Date(parseInt(parts[0])+1911, parseInt(parts[1])-1, parseInt(parts[2]));
+        };
+        const start = parseROC(appConfig.submissionRange.start);
+        const end = parseROC(appConfig.submissionRange.end);
+        if(!start || !end) return true; 
+        date.setHours(0,0,0,0);
+        return date >= start && date <= end;
+    }
+
+    function checkDocValidity(docId) {
+        const res = document.getElementById(`res_${docId}`);
+        const doc = appConfig.docs.find(d => d.id === docId);
+        const y = parseInt(document.getElementById(`dYear_${docId}`).value);
+        const m = parseInt(document.getElementById(`dMonth_${docId}`).value);
+        const d = parseInt(document.getElementById(`dDay_${docId}`).value);
+
+        if(isNaN(y)||isNaN(m)||isNaN(d)) { res.innerHTML = `<span style='color:var(--danger-color);'>請輸入日期</span>`; return; }
+        
+        const printDate = new Date(y+1911, m-1, d);
+        const today = new Date(); today.setHours(0,0,0,0);
+        printDate.setHours(0,0,0,0);
+
+        if(printDate > today) { res.innerHTML = `<span style='color:var(--danger-color);'>日期不能在未來</span>`; return; }
+
+        let isValid = false; let msg = "";
+
+        if(doc.mode === 'duration') {
+            const typeId = document.getElementById('zoneType').value;
+            const zone = appConfig.zones.find(z=>z.id===typeId);
+            const baseDateObj = zone ? calculateBaseDate(zone) : { date: today, label: '系統日期' };
+            const limitDate = new Date(baseDateObj.date);
+            limitDate.setHours(0,0,0,0);
+
+            const val = parseInt(doc.params.value) || 0;
+            if(doc.params.unit === 'y') limitDate.setFullYear(limitDate.getFullYear() - val);
+            if(doc.params.unit === 'm') limitDate.setMonth(limitDate.getMonth() - val);
+            if(doc.params.unit === 'd') limitDate.setDate(limitDate.getDate() - val);
+            
+            isValid = printDate >= limitDate;
+            const lY = limitDate.getFullYear()-1911, lM = limitDate.getMonth()+1, lD = limitDate.getDate();
+            msg = textSpacing(`基準日：${baseDateObj.label}<br>有效起始：${lY}/${lM}/${lD}`);
+        } else {
+            const start = new Date(doc.params.start.y+1911, doc.params.start.m-1, doc.params.start.d);
+            const end = new Date(doc.params.end.y+1911, doc.params.end.m-1, doc.params.end.d);
+            isValid = (printDate >= start && printDate <= end);
+            msg = textSpacing(`有效區間：${doc.params.start.y}/${doc.params.start.m}/${doc.params.start.d} ~ ${doc.params.end.y}/${doc.params.end.m}/${doc.params.end.d}`);
+        }
+
+        if(isValid) res.innerHTML = `<div class="valid-text"><i class="fa-solid fa-circle-check"></i> 有效</div><span class="info-text">${msg}</span>`;
+        else res.innerHTML = `<div class="expired-text"><i class="fa-solid fa-circle-xmark"></i> 過期</div><span class="info-text">${msg}</span>`;
+    }
+
+    /* ========================= ADMIN ========================= */
+    function openAdmin() {
+        document.getElementById('adminModal').style.display = 'flex';
+        document.getElementById('adminLogin').style.display = 'block';
+        document.getElementById('adminConfig').style.display = 'none';
+        document.getElementById('zoneSection').style.display = 'none'; 
+        document.getElementById('docSection').style.display = 'none';
+        document.getElementById('securitySection').style.display = 'none';
+        document.getElementById('holidaySection').style.display = 'none';
+        document.getElementById('adminActions').style.display = 'none'; 
+        document.getElementById('adminSidebar').style.display = 'none'; 
+        
+        document.getElementById('modalContent').classList.remove('expanded');
+        document.getElementById('adminPass').value = '';
+        setTimeout(() => document.getElementById('adminPass').focus(), 100);
+    }
+    
+    function closeAdmin() { document.getElementById('adminModal').style.display = 'none'; }
+    function checkAdminLogin() {
+        if(document.getElementById('adminPass').value === appConfig.password) {
+            document.getElementById('adminLogin').style.display = 'none';
+            document.getElementById('adminConfig').style.display = 'block';
+            document.getElementById('zoneSection').style.display = 'block'; 
+            document.getElementById('docSection').style.display = 'block';
+            document.getElementById('securitySection').style.display = 'block';
+            document.getElementById('holidaySection').style.display = 'block';
+            document.getElementById('adminActions').style.display = 'flex'; 
+            document.getElementById('adminSidebar').style.display = 'flex'; 
+            document.getElementById('modalContent').classList.add('expanded');
+            
+            renderAdmin();
+            renderCalendar(currentCalendarYear);
+            initScrollSpy();
+        } else alert('密碼錯誤');
+    }
+    function saveAndCloseAdmin() {
+        const newPass = document.getElementById('newAdminPass').value;
+        if(newPass) appConfig.password = newPass;
+        sortState = { zone: false, doc: false, holiday: false }; 
+        saveConfig(); closeAdmin();
+    }
+
+    function toggleEdit(type) {
+        sortState[type] = !sortState[type];
+        const section = document.getElementById(type + 'Section');
+        if (sortState[type]) section.classList.add('editing-mode');
+        else section.classList.remove('editing-mode');
+
+        const btn = document.querySelector(`#${type}Section .btn-sort`);
+        if(type === 'holiday') {
+            const calContainer = document.getElementById('calendarContainer');
+            if(sortState.holiday) {
+                btn.classList.add('active'); btn.innerHTML = `<i class="fa-solid fa-check"></i> 完成`; calContainer.classList.add('editing');
+            } else {
+                btn.classList.remove('active'); btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> 編輯`; calContainer.classList.remove('editing');
+            }
+            return;
+        }
+
+        const list = document.getElementById(type === 'zone' ? 'adminZoneList' : 'adminDocList');
+        if(sortState[type]) {
+            btn.classList.add('active'); btn.innerHTML = `<i class="fa-solid fa-check"></i> 完成`; 
+            list.querySelectorAll('input, select').forEach(el => el.disabled = false);
+        } else {
+            btn.classList.remove('active'); btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> 編輯`;
+            list.querySelectorAll('input, select').forEach(el => el.disabled = true);
+        }
+    }
+
+    function toggleSidebar() { document.getElementById('adminSidebar').classList.toggle('collapsed'); }
+    function scrollToAdminSection(id) {
+        if (id === 'adminConfig') document.getElementById('adminScrollArea').scrollTop = 0;
+        else document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('nav-'+id).classList.add('active');
+    }
+
+    function initScrollSpy() {
+        const options = { root: document.getElementById('adminScrollArea'), threshold: 0.5 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    const id = entry.target.id;
+                    document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+                    const navItem = document.getElementById('nav-'+id);
+                    if(navItem) navItem.classList.add('active');
+                }
+            });
+        }, options);
+        document.querySelectorAll('.admin-section').forEach(section => { observer.observe(section); });
+    }
+
+    let draggedItem = null;
+    let draggedType = null; 
+    
+    function handleDragStart(e, type, index) {
+        if (!e.target.closest('.drag-handle')) { e.preventDefault(); return; }
+        draggedItem = index; draggedType = type;
+        const row = e.target.closest('.item-row');
+        row.classList.add('dragging'); 
+        e.dataTransfer.setDragImage(row, 0, 0);
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', index);
+    }
+    function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    function handleDrop(e, type, index) {
+        e.preventDefault();
+        if (draggedType !== type) return;
+        const list = type === 'zone' ? appConfig.zones : appConfig.docs;
+        const draggedIdx = draggedItem;
+        const targetIdx = index;
+        if (draggedIdx !== targetIdx) {
+            const item = list.splice(draggedIdx, 1)[0];
+            list.splice(targetIdx, 0, item);
+            renderAdmin(); 
+        }
+        draggedItem = null;
+    }
+    function handleDragEnd(e) { document.querySelectorAll('.item-row.dragging').forEach(el => el.classList.remove('dragging')); }
+
+    function renderAdmin() {
+        document.getElementById('configValidStart').value = appConfig.submissionRange.start;
+        document.getElementById('configValidEnd').value = appConfig.submissionRange.end;
+
+        const zList = document.getElementById('adminZoneList'); zList.innerHTML = '';
+        appConfig.zones.forEach((z, i) => {
+            const div = document.createElement('div'); 
+            div.className = 'glass-panel item-row'; 
+            div.style.padding='15px'; div.style.marginBottom='15px'; div.style.display='block';
+            div.addEventListener('dragover', handleDragOver);
+            div.addEventListener('drop', (e) => handleDrop(e, 'zone', i));
+            div.addEventListener('dragend', handleDragEnd);
+
+            let handleHtml = `<div class="drag-handle edit-only" draggable="true" ondragstart="handleDragStart(event, 'zone', ${i})"><i class="fa-solid fa-grip-vertical"></i></div>`;
+            
+            let rulesHtml = '<table class="rule-table"><thead><tr><th width="30%">年限設定</th><th width="50%">條件說明</th><th width="20%"></th></tr></thead><tbody>';
+            const sortedRules = z.rules.sort((a,b)=>a.years-b.years);
+            sortedRules.forEach((rule, rIndex) => {
+                let conditionText = `投標百分比 ${rule.percentage}%：${rule.years}年以上`;
+                if (rIndex < sortedRules.length - 1) conditionText += `，未達 ${sortedRules[rIndex+1].years}年`;
+                else conditionText += ` (含以上)`;
+                rulesHtml += `<tr><td style="display:flex; gap:5px;"><input type="number" style="width:60px; padding:5px;" value="${rule.years}" onchange="updateZoneRule(${i}, ${rIndex}, 'years', this.value)" ${!sortState.zone ? 'disabled' : ''}> 年 <input type="number" style="width:60px; padding:5px;" value="${rule.percentage}" onchange="updateZoneRule(${i}, ${rIndex}, 'percentage', this.value)" ${!sortState.zone ? 'disabled' : ''}> %</td><td style="color:var(--accent-color); font-weight:600; font-size:0.9em;">${textSpacing(conditionText)}</td><td style="text-align:right;"><button class="btn-small btn-delete edit-only" onclick="deleteZoneRule(${i}, ${rIndex})"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+            });
+            rulesHtml += `</tbody></table><button class="btn-small btn-add edit-only" onclick="addZoneRule(${i})"><i class="fa-solid fa-plus"></i> 新增級距</button>`;
+
+            div.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    ${handleHtml}
+                    <div style="flex:1;">
+                         <div style="display:flex; gap:5px; margin-bottom:10px; align-items:center;">
+                            <input type="text" value="${z.name}" onchange="appConfig.zones[${i}].name=this.value" placeholder="名稱" style="flex:2; font-weight:bold;" onmousedown="event.stopPropagation()" ${!sortState.zone ? 'disabled' : ''}>
+                            <input type="text" value="${z.id}" onchange="appConfig.zones[${i}].id=this.value" placeholder="ID" style="flex:1;" onmousedown="event.stopPropagation()" ${!sortState.zone ? 'disabled' : ''}>
+                            <button class="btn-small btn-delete edit-only" onclick="deleteZone(${i})"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <div class="form-group" style="display:flex; gap:10px;">
+                            <div style="flex:1"><label>前置工作天</label><input type="number" value="${z.leadDays}" onchange="appConfig.zones[${i}].leadDays=parseInt(this.value)" ${!sortState.zone ? 'disabled' : ''}></div>
+                            <div style="flex:2"><label>開標日 (逗號分隔)</label><input type="text" value="${z.reviewDays.join(',')}" onchange="updateZoneDays(${i}, this.value)" ${!sortState.zone ? 'disabled' : ''}></div>
+                        </div>
+                        <div style="font-size:0.85em; background:rgba(0,0,0,0.05); padding:8px; border-radius:8px; margin-bottom:10px;">${rulesHtml}</div>
+                    </div>
+                </div>
+            `;
+            zList.appendChild(div);
+        });
+
+        const dList = document.getElementById('adminDocList'); dList.innerHTML = '';
+        appConfig.docs.forEach((d, i) => {
+            const div = document.createElement('div'); 
+            div.className = 'glass-panel item-row'; 
+            div.style.padding='15px'; div.style.marginBottom='15px'; div.style.display='block';
+            div.addEventListener('dragover', handleDragOver);
+            div.addEventListener('drop', (e) => handleDrop(e, 'doc', i));
+            div.addEventListener('dragend', handleDragEnd);
+
+            let handleHtml = `<div class="drag-handle edit-only" draggable="true" ondragstart="handleDragStart(event, 'doc', ${i})"><i class="fa-solid fa-grip-vertical"></i></div>`;
+            let modeHtml = '';
+            if(d.mode === 'duration') {
+                modeHtml = `
+                    <div class="form-group"><label>有效期限 (往前推算)</label>
+                    <div style="display:flex; gap:10px;">
+                        <select class="admin-select" style="flex:1;" onchange="updateDocParamDeep(${i}, 'unit', this.value)" ${!sortState.doc ? 'disabled' : ''}>
+                            <option value="y" ${d.params.unit==='y'?'selected':''}>年</option>
+                            <option value="m" ${d.params.unit==='m'?'selected':''}>月</option>
+                            <option value="d" ${d.params.unit==='d'?'selected':''}>日</option>
+                        </select>
+                        <input type="number" style="flex:1;" value="${d.params.value||0}" onchange="updateDocParamDeep(${i}, 'value', this.value)" ${!sortState.doc ? 'disabled' : ''}>
+                    </div></div>`;
+            } else {
+                modeHtml = `
+                    <div class="form-group">
+                        <label>起始日期</label>
+                        <div style="display:flex; gap:5px; margin-bottom:5px; align-items:center;">
+                            <input type="number" placeholder="年" value="${d.params.start.y}" onchange="updateDocParamDeep(${i}, 'start.y', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">年</span>
+                            <input type="number" placeholder="月" value="${d.params.start.m}" onchange="updateDocParamDeep(${i}, 'start.m', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">月</span>
+                            <input type="number" placeholder="日" value="${d.params.start.d}" onchange="updateDocParamDeep(${i}, 'start.d', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">日</span>
+                        </div>
+                        <label>結束日期</label>
+                        <div style="display:flex; gap:5px; align-items:center;">
+                            <input type="number" placeholder="年" value="${d.params.end.y}" onchange="updateDocParamDeep(${i}, 'end.y', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">年</span>
+                            <input type="number" placeholder="月" value="${d.params.end.m}" onchange="updateDocParamDeep(${i}, 'end.m', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">月</span>
+                            <input type="number" placeholder="日" value="${d.params.end.d}" onchange="updateDocParamDeep(${i}, 'end.d', this.value)" style="flex:1" ${!sortState.doc ? 'disabled' : ''}><span style="font-size:0.9em;">日</span>
+                        </div>
+                    </div>`;
+            }
+
+            div.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    ${handleHtml}
+                    <div style="flex:1">
+                        <div style="display:flex; gap:5px; margin-bottom:10px; align-items:center;">
+                            <input type="text" value="${d.name}" onchange="appConfig.docs[${i}].name=this.value" style="flex:2; font-weight:bold;" placeholder="文件名稱" onmousedown="event.stopPropagation()" ${!sortState.doc ? 'disabled' : ''}>
+                            <input type="text" value="${d.id}" onchange="appConfig.docs[${i}].id=this.value" style="flex:1;" placeholder="ID" onmousedown="event.stopPropagation()" ${!sortState.doc ? 'disabled' : ''}>
+                            <button class="btn-small btn-delete edit-only" onclick="deleteDoc(${i})"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <div class="form-group">
+                            <label>判斷模式</label>
+                            <select class="admin-select" onchange="changeDocMode(${i}, this.value)" style="width:100%;" ${!sortState.doc ? 'disabled' : ''}>
+                                <option value="duration" ${d.mode==='duration'?'selected':''}>相對時間 (期限)</option>
+                                <option value="range" ${d.mode==='range'?'selected':''}>固定區間 (日期)</option>
+                            </select>
+                        </div>
+                        ${modeHtml}
+                    </div>
+                </div>
+            `;
+            dList.appendChild(div);
+        });
+    }
+
+    function updateZoneDays(i, val) { appConfig.zones[i].reviewDays = val.split(',').map(n=>parseInt(n.trim())).filter(n=>!isNaN(n)); }
+    function addNewZone() {
+        const name = prompt("請輸入新使用分區名稱 (例如：商業區):"); if(!name) return;
+        const id = prompt("請輸入分區 ID (英文，例如：commercial):"); if(!id) return;
+        appConfig.zones.push({id, name, leadDays:5, reviewDays:[5,15,25], rules:[]}); renderAdmin();
+    }
+    
+    function deleteZone(i) { if(confirm('刪除?')) { appConfig.zones.splice(i,1); renderAdmin(); }}
+    function updateZoneRule(zIndex, rIndex, field, val) { appConfig.zones[zIndex].rules[rIndex][field] = parseInt(val); renderAdmin(); }
+    function deleteZoneRule(zIndex, rIndex) { appConfig.zones[zIndex].rules.splice(rIndex, 1); renderAdmin(); }
+    function addZoneRule(zIndex) { appConfig.zones[zIndex].rules.push({years:0, percentage:0}); renderAdmin(); }
+    function addNewDocBlock() { appConfig.docs.push({ id: 'doc_'+Date.now(), name: '新文件', mode: 'duration', params: { unit:'m', value: 3 } }); renderAdmin(); }
+    function deleteDoc(i) { if(confirm('刪除?')) { appConfig.docs.splice(i,1); renderAdmin(); }}
+    
+    function changeDocMode(i, mode) { 
+        appConfig.docs[i].mode = mode; 
+        if(mode==='duration') appConfig.docs[i].params={ unit:'m', value: 3 }; 
+        else appConfig.docs[i].params={ start:{y:113,m:1,d:1}, end:{y:114,m:12,d:31} }; 
+        renderAdmin(); 
+    }
+    
+    function updateDocParamDeep(i, path, val) { 
+        const keys = path.split('.');
+        if(keys[keys.length-1] === 'unit') {
+             if(keys.length === 1) appConfig.docs[i].params[keys[0]] = val;
+        } else {
+             const v = parseInt(val) || 0;
+             if(keys.length === 1) appConfig.docs[i].params[keys[0]] = v;
+             else if(keys.length === 2) appConfig.docs[i].params[keys[0]][keys[1]] = v;
+        }
+    }
+    
+    function resetToDefaults() { if(confirm('重置?')) { appConfig=JSON.parse(JSON.stringify(DEFAULT_CONFIG)); saveConfig(); renderAdmin(); }}
+
+    function setupInputValidation(yId, mId, dId) {
+        const yI=document.getElementById(yId), mI=document.getElementById(mId), dI=document.getElementById(dId);
+        if(!yI) return;
+        const upd=()=>{ 
+            const y=parseInt(yI.value), m=parseInt(mI.value); let max=31;
+            if(!isNaN(y)&&!isNaN(m)&&m>=1&&m<=12) max=new Date(y+1911,m,0).getDate();
+            dI.max=max; if(parseInt(dI.value)>max) dI.value='';
+        };
+        yI.oninput=function(){if(this.value>new Date().getFullYear()-1911)this.value=''; upd();};
+        mI.oninput=function(){if(this.value>12)this.value=''; upd();};
+        dI.oninput=upd;
+    }
+    
+    function renderCustomSelect(p, items) {
+        const m=document.getElementById(`${p}Menu`), s=document.getElementById(`${p}Type`); m.innerHTML=''; s.innerHTML='';
+        items.forEach(i=>{
+            const o=document.createElement('option'); o.value=i.id; o.text=i.name; s.add(o);
+            const b=document.createElement('button'); b.className='ui-option'; b.innerHTML=textSpacing(i.name);
+            b.onclick=()=>{ selectCustomOption(p, i.id, i.name); }; m.appendChild(b);
+        });
+    }
+    function selectCustomOption(p,v,t) { document.getElementById(`${p}Type`).value=v; document.getElementById(`${p}TypeText`).innerText=textSpacing(t); document.getElementById(`${p}Menu`).classList.remove('show'); }
+    function closeDropdownIfClickedOutside(tId, mId, e) { const t=document.getElementById(tId), m=document.getElementById(mId); if(t && m && !t.contains(e.target) && !m.contains(e.target)) m.classList.remove('show'); }
+    function toggleDropdown(mId, e) { e.stopPropagation(); document.getElementById(mId).classList.toggle('show'); }
+    function selectTheme(t){ setTheme(t); document.getElementById('themeMenu').classList.remove('show'); }
+    function setTheme(t,s=true){ 
+        const l=document.getElementById('currentThemeLabel'); let txt='主題'; if(t==='light')txt='淺色'; if(t==='dark')txt='深色'; if(t==='system')txt='自動'; l.innerText=txt;
+        if(t==='system') { const isDark=window.matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.setAttribute('data-theme', isDark?'dark':'light'); }
+        else document.documentElement.setAttribute('data-theme', t);
+        if(s) localStorage.setItem('theme', t);
+    }
+    function initTheme(){ const s=localStorage.getItem('theme')||'system'; setTheme(s,false); }
+</script>
+</body>
+</html>
